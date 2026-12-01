@@ -323,7 +323,8 @@ body {
 }
 
 .intro-logo.is-visible {
-  opacity: 0.58;
+  opacity: 0.92;
+  filter: brightness(1.18) saturate(1.15) contrast(1.05);
   transform: scale(1);
 }
 
