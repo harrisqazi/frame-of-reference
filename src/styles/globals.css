@@ -272,6 +272,38 @@ body {
   animation: smoke-drift 7s ease-in-out infinite;
 }
 
+@keyframes flash-smoke-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes flash-smoke-mark {
+  0% { opacity: 0; filter: blur(16px); transform: translateY(6%) scale(1.15); }
+  45% { opacity: 1; filter: blur(0); transform: none; }
+  100% { opacity: 0.85; filter: blur(3px); transform: translateY(-4%) scale(1.04); }
+}
+
+.flash-smoke {
+  animation: flash-smoke-fade 0.9s ease-in-out both;
+}
+
+.flash-smoke::before {
+  content: "";
+  position: absolute;
+  inset: 15% 20%;
+  background: radial-gradient(ellipse 45% 40% at 40% 60%, rgba(0, 0, 0, 0.1), transparent 70%),
+    radial-gradient(ellipse 40% 45% at 62% 40%, rgba(0, 0, 0, 0.08), transparent 70%);
+  filter: blur(18px);
+  animation: smoke-drift 2.4s ease-in-out infinite;
+}
+
+.flash-smoke-mark {
+  position: relative;
+  animation: flash-smoke-mark 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
 .smoke-char {
   display: inline-block;
   animation: smoke-char-in 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both;

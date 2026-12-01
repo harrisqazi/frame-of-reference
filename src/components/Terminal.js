@@ -18,25 +18,26 @@ const frameUrl = (i) =>
 const SCRIPT = [
   { action: "type", text: "Where have you been?", delay: 55 },
   { action: "wait", ms: 900 },
-  { action: "flash", text: "?", ms: 1100 },
+  { action: "flash", text: "?", ms: 900 },
   {
     action: "type",
     text: `\n\n${LOWER_MARK}... where do you see yourself going?`,
     delay: 75,
   },
-  { action: "logo" },
   { action: "wait", ms: 900 },
   {
     action: "type",
     text: `\n\n${CENTER_MARK}Now take a moment and bridge the gap.`,
     delay: 50,
   },
+  { action: "logo" },
 ];
 
 const TerminalSimulator = ({ step, setStep }) => {
   const [typedText, setTypedText] = useState("");
   const [buttonVisible, setButtonVisible] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
+  const [logoMounted, setLogoMounted] = useState(false);
   const [logoVisible, setLogoVisible] = useState(false);
   const [flashText, setFlashText] = useState(null);
 
@@ -47,7 +48,6 @@ const TerminalSimulator = ({ step, setStep }) => {
   const preloadedRef = useRef(new Map());
   const loadedRef = useRef(new Set());
   const shownFrameRef = useRef(-1);
-  const logoReadyRef = useRef(null);
   const autoplayRef = useRef(false);
   const autoStartRef = useRef(null);
   const logoPausedRef = useRef(false);
@@ -67,8 +67,8 @@ const TerminalSimulator = ({ step, setStep }) => {
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
 
-  // Hold the script until fonts, the first frame and the (hidden) logo are
-  // ready, so nothing heavy competes with the typing cadence.
+  // Hold the script until fonts and the first frame are ready. The 3D logo
+  // only loads after the last line, so its heavy setup can't stall the text.
   useEffect(() => {
     let done = false;
     const start = () => {
@@ -82,12 +82,9 @@ const TerminalSimulator = ({ step, setStep }) => {
     Promise.all([
       document.fonts?.ready,
       firstFrame.decode().catch(() => {}),
-      new Promise((resolve) => {
-        logoReadyRef.current = resolve;
-      }),
-      new Promise((resolve) => setTimeout(resolve, 800)),
+      new Promise((resolve) => setTimeout(resolve, 600)),
     ]).then(start);
-    const cap = setTimeout(start, 4000);
+    const cap = setTimeout(start, 2500);
     return () => clearTimeout(cap);
   }, []);
 
@@ -114,7 +111,7 @@ const TerminalSimulator = ({ step, setStep }) => {
           await wait(segment.ms);
           if (!cancelled) setFlashText(null);
         } else if (segment.action === "logo") {
-          setLogoVisible(true);
+          setLogoMounted(true);
         }
       }
       if (!cancelled) setButtonVisible(true);
@@ -140,7 +137,7 @@ const TerminalSimulator = ({ step, setStep }) => {
   }, []);
 
   useEffect(() => {
-    if (!scriptReady) return;
+    if (!buttonVisible) return;
     let next = 0;
     let timer;
     const pump = () => {
@@ -148,9 +145,9 @@ const TerminalSimulator = ({ step, setStep }) => {
       next += 30;
       if (next < FRAME_COUNT) timer = setTimeout(pump, 400);
     };
-    timer = setTimeout(pump, 1500);
+    timer = setTimeout(pump, 300);
     return () => clearTimeout(timer);
-  }, [scriptReady, preloadAround]);
+  }, [buttonVisible, preloadAround]);
 
   const advanceToNextStep = useCallback(() => {
     if (hasAdvancedRef.current) return;
@@ -325,8 +322,8 @@ const TerminalSimulator = ({ step, setStep }) => {
   return (
     <>
       {flashText && (
-        <div className="fixed inset-0 z-[60] bg-white flex items-center justify-center">
-          <p className="text-black font-mono text-[40vmin] leading-none">
+        <div className="flash-smoke fixed inset-0 z-[60] bg-white flex items-center justify-center">
+          <p className="flash-smoke-mark text-black font-mono text-[40vmin] leading-none">
             {flashText}
           </p>
         </div>
@@ -348,12 +345,14 @@ const TerminalSimulator = ({ step, setStep }) => {
             <div className="intro-copy relative z-10 text-white text-left w-[400px] pt-8 max-w-11/12 font-mono">
               <p className="bg-transparent">{renderText()}</p>
             </div>
-            <Logo3D
-              variant="hero"
-              className={`intro-logo ${logoVisible ? "is-visible" : ""}`}
-              paused={logoPaused}
-              onReady={() => logoReadyRef.current?.()}
-            />
+            {logoMounted && (
+              <Logo3D
+                variant="hero"
+                className={`intro-logo ${logoVisible ? "is-visible" : ""}`}
+                paused={logoPaused}
+                onReady={() => setLogoVisible(true)}
+              />
+            )}
 
             <div className="absolute z-10 phone:bottom-24 bottom-12 w-full flex justify-center pointer-events-auto">
               <button
