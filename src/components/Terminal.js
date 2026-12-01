@@ -16,18 +16,18 @@ const frameUrl = (i) =>
   `/animation_3/640x360-webp/AB_${String(i * 4).padStart(4, "0")}.webp`;
 
 const SCRIPT = [
-  { action: "type", text: "Where have you been?", delay: 55 },
+  { action: "type", text: "Remember that dream you held?", delay: 55 },
   { action: "wait", ms: 900 },
-  { action: "flash", text: "?", ms: 900 },
+  { action: "flash", text: "Visualize It", ms: 900 },
   {
     action: "type",
-    text: `\n\n${LOWER_MARK}... where do you see yourself going?`,
+    text: `\n\n${LOWER_MARK}Bring it back for a moment...`,
     delay: 75,
   },
   { action: "wait", ms: 900 },
   {
     action: "type",
-    text: `\n\n${CENTER_MARK}Now take a moment and bridge the gap.`,
+    text: `\n\n${CENTER_MARK}Now take it to the source`,
     delay: 50,
   },
   { action: "logo" },
@@ -323,7 +323,9 @@ const TerminalSimulator = ({ step, setStep }) => {
     <>
       {flashText && (
         <div className="flash-smoke fixed inset-0 z-[60] bg-white flex items-center justify-center">
-          <p className="flash-smoke-mark text-black font-mono text-[40vmin] leading-none">
+          <p className={`flash-smoke-mark text-black font-mono leading-none ${
+              flashText.length > 1 ? "text-[11vmin] tracking-[0.2em] text-center" : "text-[40vmin]"
+            }`}>
             {flashText}
           </p>
         </div>

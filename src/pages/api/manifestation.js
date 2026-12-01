@@ -47,7 +47,7 @@ export const config = {
 };
 
 function kindLabel(body) {
-  if (body.kind === "healing") return "What needs healing";
+  if (body.kind === "healing") return "What do you envision for the world";
   return body.kind === "solution" ? "Solution" : "Problem that needs a solution";
 }
 

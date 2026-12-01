@@ -13,8 +13,8 @@ const Globe = dynamic(() => import("@/components/Globe"), { ssr: false });
 const STEPS = ["healing", "solution", "location", "drawing", "name", "email", "send"];
 
 const QUESTIONS = {
-  healing: "What needs healing?",
-  solution: "What is your proposed solution?",
+  healing: "What do you envision for the world?",
+  solution: "How do you see this being created?",
   location: "Where is it located?",
   drawing: "Relevant drawing",
   name: "What is your name?",
